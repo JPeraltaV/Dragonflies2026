@@ -38,7 +38,7 @@ public class RobotContainer {
     // NOTE: moved MAX_SPEED and MAX_ANG_RATE over to Constants file, this may break things
     // Good practice to declutter this class though
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
-            .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
+            .withDeadband(MaxSpeed * 0.1)//.withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
@@ -89,11 +89,11 @@ public class RobotContainer {
             drivetrain.applyRequest(() ->
                 drive.withVelocityX(-driver.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
                     .withVelocityY(-driver.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                    .withRotationalRate(-driver.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
-                  //  .withRotationalRate(-driver.getRightX() * MaxAngularRate) // Drive clockwise with 
+                    .withRotationalRate(-driver.getRightY() * MaxAngularRate) // Drive counterclockwise with negative X (left)
             )
         );
 
+        System.err.println();
         driver.a().whileTrue(drivetrain.applyRequest(() -> brake));
         driver.b().whileTrue(drivetrain.applyRequest(() ->
         point.withModuleDirection(new Rotation2d(-driver.getLeftY(), -driver.getLeftX()))
@@ -135,9 +135,11 @@ public class RobotContainer {
         //operator.rightTrigger().whileTrue(new SetIntakeVelocity(coral, -CoralIntakeConstants.MAX_INTAKE_VEL));
         // coral.setDefaultCommand(new CoralCommand(coral, operator));
         //operator.getLeftBumper().onTrue(new CoralCommand(coral, true));
-        driver.button(7).whileTrue(new RunCommand(() -> ball.ballout(),ball)); 
-        driver.button(8).whileTrue(new RunCommand(() -> ball.ballin(),ball));
-        driver.button(6).whileTrue(new RunCommand(() -> ball.ballstop(),ball)); 
+        operator.button(7).whileTrue(new RunCommand(() -> ball.ballout(),ball)); 
+        operator.button(8).whileTrue(new RunCommand(() -> ball.ballin(),ball));
+        operator.button(6).whileTrue(new RunCommand(() -> ball.ballstop(),ball));
+        operator.a().onTrue(new RunCommand(() -> ball.BottomPower(), ball));
+        operator.y().onTrue(new RunCommand(() -> ball.TopPower(), ball)); 
        //  operator.button(11).whileTrue(new RunCommand()) -> elevator.elevatorup(),elevator));
        //  operator.button(12).whileTrue(new RunCommand()) -> elevator.elevatordown(),elevator));
 
